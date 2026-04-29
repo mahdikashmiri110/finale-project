@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive e-textbook for learning Heap and Graph data structures with visualizations, Python examples, practice, and quizzes." />
+  <title>Interactive E-Textbook: Heap & Graph</title>
+  <style>
+    :root {
+      --bg: #f7faf8;
+      --paper: #ffffff;
+      --paper-soft: #eef7f1;
+      --ink: #14201b;
+      --muted: #5f7068;
+      --line: #d7e5dd;
+      --primary: #116b57;
+      --primary-dark: #0d4f42;
+      --primary-soft: #dff4ec;
+      --accent: #dd6b20;
+      --accent-soft: #fff1df;
+      --blue: #2563eb;
+      --blue-soft: #e7efff;
+      --violet: #6d28d9;
+      --violet-soft: #f0e9ff;
+      --danger: #b42318;
+      --success: #087443;
+      --shadow: 0 20px 60px rgba(15, 64, 47, 0.12);
+      --shadow-small: 0 10px 30px rgba(15, 64, 47, 0.10);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(17, 107, 87, 0.16), transparent 34rem),
+        radial-gradient(circle at top right, rgba(221, 107, 32, 0.14), transparent 28rem),
+        linear-gradient(180deg, #fbfdfb 0%, var(--bg) 42%, #f4f8f5 100%);
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(20,32,27,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,32,27,.035) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: linear-gradient(to bottom, black, transparent 70%);
+      z-index: -1;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3 { line-height: 1.12; margin: 0 0 1rem; letter-spacing: 0; }
+    h1 { font-size: clamp(2.3rem, 7vw, 5.2rem); max-width: 930px; }
+    h2 { font-size: clamp(1.9rem, 4vw, 3.1rem); }
+    h3 { font-size: 1.25rem; }
+    p { margin: 0 0 1rem; color: var(--muted); }
+
+    .skip-link {
+      position: fixed;
+      top: .75rem;
+      left: .75rem;
+      transform: translateY(-140%);
+      background: var(--ink);
+      color: white;
+      padding: .65rem .9rem;
+      border-radius: 999px;
+      z-index: 50;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: rgba(247, 250, 248, .78);
+      border-bottom: 1px solid rgba(215, 229, 221, .85);
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: .8rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+      font-weight: 850;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: conic-gradient(from 120deg, var(--primary), var(--accent), var(--blue), var(--primary));
+      box-shadow: var(--shadow-small);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 900;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .nav-links a {
+      padding: .55rem .78rem;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: .93rem;
+      font-weight: 700;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+    .nav-links a:hover, .nav-links a:focus-visible {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 5.5rem 1.25rem 3rem;
+      min-height: 82vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr);
+      align-items: center;
+      gap: 3rem;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .45rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: .85rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-small);
+    }
+    .hero p { font-size: clamp(1rem, 2vw, 1.2rem); max-width: 720px; }
+    .hero-actions { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.4rem; }
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: .88rem 1.1rem;
+      font: inherit;
+      font-weight: 850;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 16px 34px rgba(17,107,87,.25); }
+    .btn-secondary { background: var(--paper); color: var(--primary-dark); border: 1px solid var(--line); }
+    .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-small); }
+    .btn:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid rgba(221, 107, 32, .32); outline-offset: 3px; }
+
+    .concept-board {
+      position: relative;
+      min-height: 430px;
+      border-radius: 32px;
+      background: linear-gradient(145deg, rgba(255,255,255,.84), rgba(223,244,236,.92));
+      border: 1px solid rgba(215, 229, 221, .9);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      animation: board-in 700ms ease both;
+    }
+    .concept-board::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: conic-gradient(from 0deg, transparent, rgba(17,107,87,.22), transparent, rgba(221,107,32,.18), transparent);
+      animation: spin 18s linear infinite;
+    }
+    .concept-board > * { position: relative; z-index: 1; }
+    .board-inner { padding: 2rem; display: grid; gap: 1rem; }
+    .mini-diagram {
+      background: rgba(255,255,255,.76);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 1rem;
+      box-shadow: var(--shadow-small);
+    }
+    .heap-preview, .graph-preview { min-height: 170px; position: relative; }
+    .node {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: grid; place-items: center;
+      color: #fff; font-weight: 900;
+      background: linear-gradient(145deg, var(--primary), #159070);
+      box-shadow: 0 10px 20px rgba(17,107,87,.25);
+      position: absolute;
+      border: 3px solid rgba(255,255,255,.9);
+    }
+    .node.accent { background: linear-gradient(145deg, var(--accent), #f59e0b); }
+    .edge {
+      position: absolute;
+      height: 3px;
+      background: rgba(17,107,87,.28);
+      transform-origin: left center;
+      border-radius: 999px;
+    }
+
+    main section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 4.5rem 1.25rem;
+    }
+    .section-head { max-width: 760px; margin-bottom: 2rem; }
+    .grid { display: grid; gap: 1.1rem; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      box-shadow: 0 10px 28px rgba(15,64,47,.07);
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-small); border-color: rgba(17,107,87,.28); }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .32rem .55rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 850;
+      font-size: .78rem;
+      margin-bottom: .75rem;
+    }
+    .tag.orange { background: var(--accent-soft); color: #8a3f0f; }
+    .tag.blue { background: var(--blue-soft); color: #163f91; }
+    .tag.violet { background: var(--violet-soft); color: #46188f; }
+    .list { padding-left: 1.15rem; margin: .4rem 0 0; color: var(--muted); }
+    .list li { margin: .35rem 0; }
+    .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--line); background: var(--paper); }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    th, td { padding: .85rem 1rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--paper-soft); color: var(--primary-dark); font-size: .88rem; }
+    tr:last-child td { border-bottom: 0; }
+    code, pre { font-family: var(--mono); }
+    pre {
+      margin: 0;
+      overflow-x: auto;
+      border-radius: var(--radius);
+      padding: 1rem;
+      background: #10241d;
+      color: #ecfff8;
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow-small);
+      line-height: 1.55;
+      font-size: .92rem;
+    }
+    .code-title { font-weight: 900; margin-bottom: .65rem; color: var(--primary-dark); }
+
+    .operation-steps details {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: .85rem 1rem;
+    }
+    .operation-steps summary { cursor: pointer; font-weight: 900; color: var(--primary-dark); }
+    .operation-steps details + details { margin-top: .8rem; }
+
+    .interactive-shell {
+      background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(238,247,241,.9));
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: 1rem; }
+    input {
+      min-width: 170px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: .82rem 1rem;
+      font: inherit;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .visual-stage {
+      min-height: 310px;
+      border-radius: 22px;
+      border: 1px dashed rgba(17,107,87,.34);
+      background: rgba(255,255,255,.68);
+      position: relative;
+      overflow: hidden;
+      padding: 1rem;
+    }
+    .heap-canvas, .graph-canvas { position: relative; height: 285px; width: 100%; }
+    .visual-node {
+      position: absolute;
+      width: 48px; height: 48px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 900;
+      border: 4px solid rgba(255,255,255,.92);
+      box-shadow: 0 10px 22px rgba(17,107,87,.25);
+      transition: left .42s ease, top .42s ease, transform .2s ease, background .2s ease;
+      z-index: 3;
+    }
+    .visual-node.active { background: var(--accent); transform: translate(-50%, -50%) scale(1.12); }
+    .visual-edge {
+      position: absolute;
+      height: 3px;
+      background: rgba(17,107,87,.28);
+      transform-origin: left center;
+      z-index: 1;
+      border-radius: 999px;
+    }
+    .status {
+      margin-top: .8rem;
+      padding: .8rem 1rem;
+      border-radius: var(--radius);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .exercise {
+      display: grid;
+      gap: .75rem;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .exercise strong { color: var(--primary-dark); }
+
+    .quiz-card fieldset { border: 0; padding: 0; margin: 0; }
+    .quiz-card legend { font-weight: 900; margin-bottom: .8rem; }
+    .quiz-card label {
+      display: block;
+      padding: .62rem .75rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: .45rem;
+      cursor: pointer;
+      background: rgba(255,255,255,.65);
+    }
+    .quiz-card input { min-width: auto; margin-right: .45rem; }
+    .feedback { font-weight: 850; min-height: 1.4rem; }
+    .feedback.good { color: var(--success); }
+    .feedback.bad { color: var(--danger); }
+
+    .guide-flow { counter-reset: step; }
+    .guide-flow .card { position: relative; padding-left: 4rem; }
+    .guide-flow .card::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 1rem;
+      top: 1rem;
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      color: #fff;
+      background: var(--primary);
+      font-weight: 900;
+    }
+
+    .footer {
+      margin-top: 2rem;
+      border-top: 1px solid var(--line);
+      background: rgba(255,255,255,.62);
+      padding: 2rem 1.25rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes board-in { from { opacity: 0; transform: translateY(20px) rotateX(5deg); } to { opacity: 1; transform: translateY(0) rotateX(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; padding-top: 3.5rem; min-height: auto; }
+      .concept-board { min-height: 360px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .nav { align-items: flex-start; flex-direction: column; }
+      .nav-links { justify-content: flex-start; }
+    }
+    @media (max-width: 560px) {
+      main section { padding: 3.3rem 1rem; }
+      .hero { padding-left: 1rem; padding-right: 1rem; }
+      .nav-links a { font-size: .86rem; padding: .45rem .58rem; }
+      .controls { align-items: stretch; flex-direction: column; }
+      .btn, input { width: 100%; justify-content: center; }
+      .visual-node { width: 42px; height: 42px; font-size: .9rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#home" class="brand"><span class="brand-mark">DS</span><span>HeapGraph Lab</span></a>
+      <div class="nav-links">
+        <a href="#heap">Heap</a>
+        <a href="#graph">Graph</a>
+        <a href="#practice">Practice</a>
+        <a href="#interactive">Interactive</a>
+        <a href="#assessment">Assessment</a>
+        <a href="#guide">Guide</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="home" class="hero" aria-labelledby="home-title">
+      <div>
+        <span class="eyebrow">Interactive E-Textbook for CS Students</span>
+        <h1 id="home-title">Master Heap and Graph with visual, self-paced learning.</h1>
+        <p>Heap and Graph are core data structures behind efficient algorithms: priority queues, shortest paths, schedulers, search engines, recommendation systems, networks, and dependency planning.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#interactive">Start Visual Learning →</a>
+          <a class="btn btn-secondary" href="#assessment">Take Quiz</a>
+        </div>
+      </div>
+      <div class="concept-board" aria-label="Heap and graph concept visualization">
+        <div class="board-inner">
+          <div class="mini-diagram heap-preview" aria-label="Heap tree diagram">
+            <strong>Min Heap Shape</strong>
+            <span class="edge" style="left:50%;top:72px;width:95px;transform:rotate(145deg)"></span>
+            <span class="edge" style="left:50%;top:72px;width:95px;transform:rotate(35deg)"></span>
+            <span class="edge" style="left:31%;top:145px;width:72px;transform:rotate(145deg)"></span>
+            <span class="edge" style="left:31%;top:145px;width:72px;transform:rotate(35deg)"></span>
+            <span class="node" style="left:50%;top:52px">3</span>
+            <span class="node accent" style="left:31%;top:130px">8</span>
+            <span class="node accent" style="left:69%;top:130px">12</span>
+            <span class="node" style="left:20%;top:190px">18</span>
+            <span class="node" style="left:42%;top:190px">21</span>
+          </div>
+          <div class="mini-diagram graph-preview" aria-label="Graph network diagram">
+            <strong>Graph Connections</strong>
+            <span class="edge" style="left:22%;top:105px;width:155px;transform:rotate(-18deg)"></span>
+            <span class="edge" style="left:44%;top:72px;width:145px;transform:rotate(35deg)"></span>
+            <span class="edge" style="left:26%;top:105px;width:210px;transform:rotate(28deg)"></span>
+            <span class="edge" style="left:62%;top:150px;width:90px;transform:rotate(-40deg)"></span>
+            <span class="node" style="left:22%;top:105px">A</span>
+            <span class="node accent" style="left:47%;top:65px">B</span>
+            <span class="node" style="left:72%;top:150px">C</span>
+            <span class="node accent" style="left:48%;top:190px">D</span>
+            <span class="node" style="left:80%;top:75px">E</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="heap" aria-labelledby="heap-title">
+      <div class="section-head">
+        <span class="tag">Heap Section</span>
+        <h2 id="heap-title">Heap: a tree built for fast priority access</h2>
+        <p>A heap is a complete binary tree that follows a priority rule. In a Min Heap, every parent is smaller than or equal to its children. In a Max Heap, every parent is greater than or equal to its children.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card"><span class="tag blue">Min Heap</span><h3>Smallest at root</h3><p>Useful when the next item should have the lowest priority value, such as shortest processing time.</p></article>
+        <article class="card"><span class="tag orange">Max Heap</span><h3>Largest at root</h3><p>Useful when the next item should have the highest score, largest value, or maximum priority.</p></article>
+        <article class="card"><span class="tag violet">Storage</span><h3>Array-based tree</h3><p>For index <code>i</code>: left child is <code>2i+1</code>, right child is <code>2i+2</code>, parent is <code>(i-1)//2</code>.</p></article>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:1.2rem">
+        <div class="card">
+          <h3>Time and space complexity</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Reason</th></tr></thead>
+              <tbody>
+                <tr><td>Peek root</td><td>O(1)</td><td>O(1)</td><td>Root is stored at array index 0.</td></tr>
+                <tr><td>Insert</td><td>O(log n)</td><td>O(1)</td><td>Bubble up along tree height.</td></tr>
+                <tr><td>Delete root</td><td>O(log n)</td><td>O(1)</td><td>Move last element to root, then heapify down.</td></tr>
+                <tr><td>Build heap</td><td>O(n)</td><td>O(1)</td><td>Heapify from last internal node to root.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Real-world applications</h3>
+          <ul class="list">
+            <li>Priority queues for task processing and hospital triage.</li>
+            <li>CPU scheduling and event simulation.</li>
+            <li>Dijkstra’s shortest path and Prim’s minimum spanning tree.</li>
+            <li>Finding top-k largest or smallest elements efficiently.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:1.2rem">
+        <div class="card operation-steps">
+          <h3>Step-by-step operations</h3>
+          <details open><summary>Insert</summary><ol class="list"><li>Add new value at the end of the array.</li><li>Compare it with its parent.</li><li>Swap upward until the heap property is restored.</li></ol></details>
+          <details><summary>Delete root</summary><ol class="list"><li>Replace root with the last element.</li><li>Remove the last slot.</li><li>Heapify down by swapping with the smaller child in a Min Heap.</li></ol></details>
+          <details><summary>Heapify</summary><ol class="list"><li>Choose a node.</li><li>Compare it with its children.</li><li>Swap with the child that violates the heap rule.</li><li>Repeat until stable.</li></ol></details>
+        </div>
+        <div class="card">
+          <div class="code-title">Python Min Heap Example</div>
+<pre><code>import heapq
+
+heap = []
+heapq.heappush(heap, 12)
+heapq.heappush(heap, 4)
+heapq.heappush(heap, 9)
+
+print(heap[0])       # 4, smallest value
+smallest = heapq.heappop(heap)
+print(smallest)      # 4</code></pre>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1.2rem">
+        <div class="code-title">Pseudocode: Insert into Min Heap</div>
+<pre><code>INSERT(heap, value):
+    append value to heap
+    i ← last index
+    while i > 0 and heap[parent(i)] > heap[i]:
+        swap heap[parent(i)] and heap[i]
+        i ← parent(i)</code></pre>
+      </div>
+    </section>
+
+    <section id="graph" aria-labelledby="graph-title">
+      <div class="section-head">
+        <span class="tag orange">Graph Section</span>
+        <h2 id="graph-title">Graph: model relationships as nodes and edges</h2>
+        <p>A graph contains vertices connected by edges. It is ideal for modeling maps, social networks, web links, dependency chains, routes, and recommendations.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card"><span class="tag">Directed</span><h3>Edges have direction</h3><p>An edge <code>A → B</code> means movement or relationship goes from A to B.</p></article>
+        <article class="card"><span class="tag blue">Undirected</span><h3>Edges are two-way</h3><p>If A is connected to B, B is also connected to A, like friendship links.</p></article>
+        <article class="card"><span class="tag violet">Weighted</span><h3>Edges have cost</h3><p>Weights can represent distance, time, price, similarity, or probability.</p></article>
+      </div>
+      <div class="grid grid-2" style="margin-top:1.2rem">
+        <div class="card">
+          <h3>Representations</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Representation</th><th>Space</th><th>Best for</th></tr></thead>
+              <tbody>
+                <tr><td>Adjacency list</td><td>O(V + E)</td><td>Sparse graphs and traversal.</td></tr>
+                <tr><td>Adjacency matrix</td><td>O(V²)</td><td>Dense graphs and quick edge lookup.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Traversal complexity</h3>
+          <ul class="list">
+            <li>BFS with adjacency list: O(V + E) time, O(V) space.</li>
+            <li>DFS with adjacency list: O(V + E) time, O(V) space.</li>
+            <li>Matrix traversal may cost O(V²), even if few edges exist.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid grid-2" style="margin-top:1.2rem">
+        <div class="card">
+          <h3>BFS vs DFS</h3>
+          <ul class="list">
+            <li><strong>BFS:</strong> explores level by level using a queue; great for shortest path in unweighted graphs.</li>
+            <li><strong>DFS:</strong> explores deeply using recursion or a stack; great for cycle detection, topological ideas, and connected components.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Real-world applications</h3>
+          <ul class="list">
+            <li>Computer networks and routing.</li>
+            <li>Recommendation systems and similarity graphs.</li>
+            <li>Maps, transportation, and delivery routes.</li>
+            <li>Dependency resolution in compilers and package managers.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid grid-2" style="margin-top:1.2rem">
+        <div class="card">
+          <div class="code-title">Python Adjacency List + BFS</div>
+<pre><code>from collections import deque
+
+graph = {
+    "A": ["B", "C"],
+    "B": ["D", "E"],
+    "C": ["F"],
+    "D": [], "E": [], "F": []
+}
+
+def bfs(start):
+    seen = {start}
+    q = deque([start])
+    order = []
+    while q:
+        node = q.popleft()
+        order.append(node)
+        for nxt in graph[node]:
+            if nxt not in seen:
+                seen.add(nxt)
+                q.append(nxt)
+    return order</code></pre>
+        </div>
+        <div class="card">
+          <div class="code-title">Pseudocode: DFS</div>
+<pre><code>DFS(graph, node, visited):
+    mark node as visited
+    process node
+    for each neighbor in graph[node]:
+        if neighbor is not visited:
+            DFS(graph, neighbor, visited)</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <div class="section-head">
+        <span class="tag blue">Practice Section</span>
+        <h2 id="practice-title">Step-by-step problem solving</h2>
+        <p>Use these tasks to move from concept recognition to implementation confidence.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="exercise"><strong>Heap Task 1</strong><span>Insert <code>7, 3, 10, 1, 5</code> into a Min Heap. Draw the array after each insertion.</span></div>
+        <div class="exercise"><strong>Heap Task 2</strong><span>Given heap <code>[2, 6, 4, 12, 9]</code>, remove the root and show each heapify-down swap.</span></div>
+        <div class="exercise"><strong>Graph Task 1</strong><span>Create an adjacency list for edges <code>A-B, A-C, B-D, C-E, D-E</code>.</span></div>
+        <div class="exercise"><strong>Graph Task 2</strong><span>Run BFS and DFS from A on the graph above. Compare the orders.</span></div>
+        <div class="exercise"><strong>Coding Task</strong><span>Write a Python function that returns the top 3 largest numbers using a heap.</span></div>
+        <div class="exercise"><strong>Coding Task</strong><span>Write a Python function that checks whether all graph nodes are reachable from a start node.</span></div>
+      </div>
+    </section>
+
+    <section id="interactive" aria-labelledby="interactive-title">
+      <div class="section-head">
+        <span class="tag violet">Interactive Section</span>
+        <h2 id="interactive-title">Visualize operations and traversals</h2>
+        <p>Experiment with heap insert/delete and animate BFS or DFS on a sample graph.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="interactive-shell">
+          <h3>Heap Operation Visualizer</h3>
+          <div class="controls">
+            <input id="heapValue" type="number" placeholder="Enter number" aria-label="Heap value" />
+            <button class="btn btn-primary" onclick="insertHeapValue()">Insert</button>
+            <button class="btn btn-secondary" onclick="deleteHeapRoot()">Delete Root</button>
+            <button class="btn btn-secondary" onclick="resetHeap()">Reset</button>
+          </div>
+          <div class="visual-stage"><div id="heapCanvas" class="heap-canvas" aria-live="polite"></div></div>
+          <div id="heapStatus" class="status">Heap starts as [10, 18, 14, 30, 22]. Insert or delete to see heapify.</div>
+        </div>
+        <div class="interactive-shell">
+          <h3>Graph Traversal Animator</h3>
+          <div class="controls">
+            <button class="btn btn-primary" onclick="animateTraversal('bfs')">Run BFS</button>
+            <button class="btn btn-secondary" onclick="animateTraversal('dfs')">Run DFS</button>
+            <button class="btn btn-secondary" onclick="resetGraph()">Reset</button>
+          </div>
+          <div class="visual-stage"><div id="graphCanvas" class="graph-canvas" aria-live="polite"></div></div>
+          <div id="graphStatus" class="status">Start at A. BFS uses a queue; DFS uses a stack/recursion.</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1.2rem">
+        <h3>Optional embedded coding environment</h3>
+        <p>This standalone file includes code examples directly. For a live coding environment, embed a platform such as Replit, CodeSandbox, or Trinket in this section when internet access and school policy allow it.</p>
+      </div>
+    </section>
+
+    <section id="assessment" aria-labelledby="assessment-title">
+      <div class="section-head">
+        <span class="tag orange">Assessment Section</span>
+        <h2 id="assessment-title">Check your understanding</h2>
+        <p>Answer 10 mixed questions. Feedback appears instantly.</p>
+      </div>
+      <div id="quiz" class="grid grid-2"></div>
+    </section>
+
+    <section id="guide" aria-labelledby="guide-title">
+      <div class="section-head">
+        <span class="tag">User Guide</span>
+        <h2 id="guide-title">Recommended study method</h2>
+        <p>Use this sequence for effective self-learning.</p>
+      </div>
+      <div class="grid grid-3 guide-flow">
+        <div class="card"><h3>Learn the concept</h3><p>Read the definition, compare types, and inspect diagrams before coding.</p></div>
+        <div class="card"><h3>Trace manually</h3><p>Write array states for heaps and visited orders for graphs on paper.</p></div>
+        <div class="card"><h3>Use visualizers</h3><p>Run insert/delete and BFS/DFS animations until the movement feels predictable.</p></div>
+        <div class="card"><h3>Code from memory</h3><p>Recreate the Python examples without looking, then compare with the reference.</p></div>
+        <div class="card"><h3>Practice problems</h3><p>Solve the tasks, explain each step, and analyze Big-O aloud.</p></div>
+        <div class="card"><h3>Assess and review</h3><p>Take the quiz, revisit weak areas, then implement one new problem per topic.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">Interactive E-Textbook: Heap & Graph — standalone HTML, CSS, and JavaScript.</footer>
+
+  <script>
+    let heap = [10, 18, 14, 30, 22];
+    const graph = {
+      A: ["B", "C"], B: ["A", "D", "E"], C: ["A", "F"],
+      D: ["B"], E: ["B", "F"], F: ["C", "E"]
+    };
+    const graphPositions = {
+      A: [18, 48], B: [38, 24], C: [38, 72], D: [64, 18], E: [67, 50], F: [82, 76]
+    };
+    const graphEdges = [["A","B"],["A","C"],["B","D"],["B","E"],["C","F"],["E","F"]];
+    let traversalTimer = null;
+
+    function parent(i) { return Math.floor((i - 1) / 2); }
+    function left(i) { return 2 * i + 1; }
+    function right(i) { return 2 * i + 2; }
+    function setText(id, text) { document.getElementById(id).textContent = text; }
+
+    function heapifyUp(i) {
+      const swaps = [];
+      while (i > 0 && heap[parent(i)] > heap[i]) {
+        swaps.push(`${heap[i]} swaps with parent ${heap[parent(i)]}`);
+        [heap[parent(i)], heap[i]] = [heap[i], heap[parent(i)]];
+        i = parent(i);
+      }
+      return swaps;
+    }
+
+    function heapifyDown(i) {
+      const swaps = [];
+      while (true) {
+        let smallest = i;
+        if (left(i) < heap.length && heap[left(i)] < heap[smallest]) smallest = left(i);
+        if (right(i) < heap.length && heap[right(i)] < heap[smallest]) smallest = right(i);
+        if (smallest === i) break;
+        swaps.push(`${heap[i]} swaps with child ${heap[smallest]}`);
+        [heap[i], heap[smallest]] = [heap[smallest], heap[i]];
+        i = smallest;
+      }
+      return swaps;
+    }
+
+    function renderHeap(activeIndex = -1) {
+      const canvas = document.getElementById('heapCanvas');
+      canvas.innerHTML = '';
+      const positions = heap.map((_, i) => {
+        const level = Math.floor(Math.log2(i + 1));
+        const start = Math.pow(2, level) - 1;
+        const pos = i - start;
+        const count = Math.pow(2, level);
+        return [((pos + 1) / (count + 1)) * 100, 18 + level * 30];
+      });
+      positions.forEach(([x, y], i) => {
+        if (i > 0) {
+          const [px, py] = positions[parent(i)];
+          addEdge(canvas, px, py, x, y);
+        }
+      });
+      positions.forEach(([x, y], i) => {
+        const el = document.createElement('div');
+        el.className = 'visual-node' + (i === activeIndex ? ' active' : '');
+        el.style.left = x + '%'; el.style.top = y + '%';
+        el.textContent = heap[i];
+        canvas.appendChild(el);
+      });
+    }
+
+    function addEdge(canvas, x1, y1, x2, y2) {
+      const edge = document.createElement('div');
+      edge.className = 'visual-edge';
+      const dx = x2 - x1, dy = y2 - y1;
+      const length = Math.sqrt(dx*dx + dy*dy);
+      const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+      edge.style.left = x1 + '%'; edge.style.top = y1 + '%';
+      edge.style.width = length + '%'; edge.style.transform = `rotate(${angle}deg)`;
+      canvas.appendChild(edge);
+    }
+
+    function insertHeapValue() {
+      const input = document.getElementById('heapValue');
+      const value = Number(input.value);
+      if (!Number.isFinite(value)) { setText('heapStatus', 'Enter a valid number first.'); return; }
+      heap.push(value);
+      const swaps = heapifyUp(heap.length - 1);
+      renderHeap(heap.indexOf(value));
+      setText('heapStatus', `Inserted ${value}. ${swaps.length ? swaps.join('; ') : 'No swap needed.'} Current array: [${heap.join(', ')}]`);
+      input.value = '';
+    }
+
+    function deleteHeapRoot() {
+      if (!heap.length) { setText('heapStatus', 'Heap is empty.'); return; }
+      const removed = heap[0];
+      const last = heap.pop();
+      if (heap.length && last !== undefined) heap[0] = last;
+      const swaps = heapifyDown(0);
+      renderHeap(0);
+      setText('heapStatus', `Deleted root ${removed}. ${swaps.length ? swaps.join('; ') : 'No swap needed.'} Current array: [${heap.join(', ')}]`);
+    }
+
+    function resetHeap() {
+      heap = [10, 18, 14, 30, 22];
+      renderHeap();
+      setText('heapStatus', 'Heap reset to [10, 18, 14, 30, 22].');
+    }
+
+    function renderGraph(active = null) {
+      const canvas = document.getElementById('graphCanvas');
+      canvas.innerHTML = '';
+      graphEdges.forEach(([a,b]) => addEdge(canvas, graphPositions[a][0], graphPositions[a][1], graphPositions[b][0], graphPositions[b][1]));
+      Object.keys(graphPositions).forEach(k => {
+        const el = document.createElement('div');
+        el.className = 'visual-node' + (k === active ? ' active' : '');
+        el.style.left = graphPositions[k][0] + '%'; el.style.top = graphPositions[k][1] + '%';
+        el.textContent = k;
+        canvas.appendChild(el);
+      });
+    }
+
+    function traversalOrder(mode) {
+      const seen = new Set(['A']);
+      const order = [];
+      if (mode === 'bfs') {
+        const q = ['A'];
+        while (q.length) {
+          const node = q.shift(); order.push(node);
+          graph[node].forEach(n => { if (!seen.has(n)) { seen.add(n); q.push(n); } });
+        }
+      } else {
+        function dfs(node) {
+          order.push(node);
+          graph[node].forEach(n => { if (!seen.has(n)) { seen.add(n); dfs(n); } });
+        }
+        dfs('A');
+      }
+      return order;
+    }
+
+    function animateTraversal(mode) {
+      clearInterval(traversalTimer);
+      const order = traversalOrder(mode);
+      let i = 0;
+      setText('graphStatus', `${mode.toUpperCase()} order building: ${order.join(' → ')}`);
+      renderGraph(order[0]);
+      traversalTimer = setInterval(() => {
+        i++;
+        if (i >= order.length) { clearInterval(traversalTimer); setText('graphStatus', `${mode.toUpperCase()} complete: ${order.join(' → ')}`); return; }
+        renderGraph(order[i]);
+      }, 750);
+    }
+
+    function resetGraph() {
+      clearInterval(traversalTimer);
+      renderGraph();
+      setText('graphStatus', 'Graph reset. Start at A.');
+    }
+
+    const questions = [
+      {topic:'Heap', q:'In a Min Heap, which value is always at the root?', options:['Largest value','Smallest value','Newest value','Middle value'], answer:1},
+      {topic:'Heap', q:'What is the time complexity of inserting into a binary heap?', options:['O(1)','O(log n)','O(n)','O(n log n)'], answer:1},
+      {topic:'Heap', q:'For array index i, the left child index is:', options:['i + 1','2i + 1','2i + 2','(i - 1) // 2'], answer:1},
+      {topic:'Heap', q:'Which application commonly uses heaps?', options:['Priority queue','Plain text formatting','Image cropping only','HTML parsing only'], answer:0},
+      {topic:'Heap', q:'After deleting the root, what operation restores the heap property?', options:['Binary search','Heapify down','Linear scan only','Matrix multiplication'], answer:1},
+      {topic:'Graph', q:'Which graph representation is usually better for sparse graphs?', options:['Adjacency list','Adjacency matrix','Sorted array only','Heap array'], answer:0},
+      {topic:'Graph', q:'BFS usually uses which data structure?', options:['Stack','Queue','Heap','Hash only'], answer:1},
+      {topic:'Graph', q:'DFS usually explores a graph:', options:['Level by level','Deep before backtracking','Only weighted edges','Only disconnected nodes'], answer:1},
+      {topic:'Graph', q:'What is BFS/DFS time complexity with adjacency lists?', options:['O(V + E)','O(V² + E²)','O(log V)','O(1)'], answer:0},
+      {topic:'Graph', q:'A weighted graph edge commonly represents:', options:['A fixed array index','A cost, distance, or strength','Only a root node','Heap parent relation'], answer:1}
+    ];
+
+    function renderQuiz() {
+      const root = document.getElementById('quiz');
+      root.innerHTML = questions.map((item, idx) => `
+        <article class="card quiz-card">
+          <span class="tag ${item.topic === 'Heap' ? 'blue' : 'orange'}">${item.topic} Question ${idx + 1}</span>
+          <fieldset>
+            <legend>${item.q}</legend>
+            ${item.options.map((opt, i) => `<label><input type="radio" name="q${idx}" value="${i}"> ${opt}</label>`).join('')}
+          </fieldset>
+          <button class="btn btn-secondary" onclick="checkAnswer(${idx})">Check Answer</button>
+          <div id="fb${idx}" class="feedback" aria-live="polite"></div>
+        </article>
+      `).join('');
+    }
+
+    function checkAnswer(idx) {
+      const picked = document.querySelector(`input[name="q${idx}"]:checked`);
+      const fb = document.getElementById(`fb${idx}`);
+      if (!picked) { fb.className = 'feedback bad'; fb.textContent = 'Choose an answer first.'; return; }
+      const correct = Number(picked.value) === questions[idx].answer;
+      fb.className = 'feedback ' + (correct ? 'good' : 'bad');
+      fb.textContent = correct ? 'Correct.' : `Not quite. Correct answer: ${questions[idx].options[questions[idx].answer]}.`;
+    }
+
+    renderHeap();
+    renderGraph();
+    renderQuiz();
+  </script>
+</body>
+</html>
